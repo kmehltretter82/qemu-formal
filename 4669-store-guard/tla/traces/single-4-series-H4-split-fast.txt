@@ -1,0 +1,10 @@
+== single-4-series-H4-split-fast.log: Invariant NoStaleTB is violated
+   1 Init  val=[r1 |-> "None", r2 |-> "None"]; prot=FALSE; lock="none"; tb="None"; mem="Old"; wflag=FALSE; published=FALSE; res=[r1 |-> "None", r2 |-> "None"]; pc=[r1 |-> "r_obs", r2 |-> "r_obs", w |-> "w_check"]; stale=FALSE; iter=[r1 |-> 0, r2 |-> 0]; obs=[r1 |-> FALSE, r2 |-> FALSE]
+   2 RObs          pc=[r1 |-> "r_lookup", r2 |-> "r_obs", w |-> "w_check"]
+   3 WCheck        pc=[r1 |-> "r_lookup", r2 |-> "r_obs", w |-> "w_fast_store"]
+   4 RLookup       pc=[r1 |-> "t_lock", r2 |-> "r_obs", w |-> "w_fast_store"]
+   5 TLock         prot=TRUE; lock="r1"; wflag=TRUE; pc=[r1 |-> "t_read", r2 |-> "r_obs", w |-> "w_fast_store"]
+   6 TRead         val=[r1 |-> "Old", r2 |-> "None"]; pc=[r1 |-> "t_link", r2 |-> "r_obs", w |-> "w_fast_store"]
+   7 WFastStore    mem="New"; pc=[r1 |-> "t_link", r2 |-> "r_obs", w |-> "w_publish"]
+   8 WPublish      published=TRUE; pc=[r1 |-> "t_link", r2 |-> "r_obs", w |-> "w_done"]
+   9 TLink         lock="none"; tb="Old"; res=[r1 |-> "Old", r2 |-> "None"]; pc=[r1 |-> "r_check", r2 |-> "r_obs", w |-> "w_done"]

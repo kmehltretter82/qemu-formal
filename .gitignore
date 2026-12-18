@@ -1,0 +1,6 @@
+# TLC output
+results/
+states/
+*_TTrace_*.tla
+*_TTrace_*.bin
+*.test

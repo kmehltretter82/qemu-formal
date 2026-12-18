@@ -1,0 +1,9 @@
+== single-1-baseline.log: Invariant NoStaleTB is violated
+   1 Init  val=[r1 |-> "None", r2 |-> "None"]; prot=FALSE; lock="none"; tb="None"; mem="Old"; wflag=FALSE; published=FALSE; res=[r1 |-> "None", r2 |-> "None"]; pc=[r1 |-> "r_obs", r2 |-> "r_obs", w |-> "w_check"]; stale=FALSE; iter=[r1 |-> 0, r2 |-> 0]; obs=[r1 |-> FALSE, r2 |-> FALSE]
+   2 RObs          pc=[r1 |-> "r_lookup", r2 |-> "r_obs", w |-> "w_check"]
+   3 RLookup       pc=[r1 |-> "t_lock", r2 |-> "r_obs", w |-> "w_check"]
+   4 TLock         lock="r1"; pc=[r1 |-> "t_read", r2 |-> "r_obs", w |-> "w_check"]
+   5 TRead         val=[r1 |-> "Old", r2 |-> "None"]; pc=[r1 |-> "t_link", r2 |-> "r_obs", w |-> "w_check"]
+   6 WCheck        mem="New"; pc=[r1 |-> "t_link", r2 |-> "r_obs", w |-> "w_publish"]
+   7 WPublish      published=TRUE; pc=[r1 |-> "t_link", r2 |-> "r_obs", w |-> "w_done"]
+   8 TLink         prot=TRUE; lock="none"; tb="Old"; wflag=TRUE; res=[r1 |-> "Old", r2 |-> "None"]; pc=[r1 |-> "r_check", r2 |-> "r_obs", w |-> "w_done"]

@@ -1,0 +1,12 @@
+== single-5-series-H7-stale-notdirty.log: Invariant NoStaleTB is violated
+   1 Init  val=[r1 |-> "None", r2 |-> "None"]; prot=FALSE; lock="none"; tb="None"; mem="Old"; wflag=TRUE; published=FALSE; res=[r1 |-> "None", r2 |-> "None"]; pc=[r1 |-> "r_obs", r2 |-> "r_obs", w |-> "w_check"]; stale=FALSE; iter=[r1 |-> 0, r2 |-> 0]; obs=[r1 |-> FALSE, r2 |-> FALSE]
+   2 WCheck        pc=[r1 |-> "r_obs", r2 |-> "r_obs", w |-> "w_test"]
+   3 WTest         pc=[r1 |-> "r_obs", r2 |-> "r_obs", w |-> "w_setdirty"]
+   4 WSetDirty     wflag=FALSE; pc=[r1 |-> "r_obs", r2 |-> "r_obs", w |-> "w_store"]
+   5 RObs          pc=[r1 |-> "r_lookup", r2 |-> "r_obs", w |-> "w_store"]
+   6 RLookup       pc=[r1 |-> "t_lock", r2 |-> "r_obs", w |-> "w_store"]
+   7 TLock         prot=TRUE; lock="r1"; wflag=TRUE; pc=[r1 |-> "t_read", r2 |-> "r_obs", w |-> "w_store"]
+   8 TRead         val=[r1 |-> "Old", r2 |-> "None"]; pc=[r1 |-> "t_link", r2 |-> "r_obs", w |-> "w_store"]
+   9 WStore        mem="New"; pc=[r1 |-> "t_link", r2 |-> "r_obs", w |-> "w_publish"]
+  10 WPublish      published=TRUE; pc=[r1 |-> "t_link", r2 |-> "r_obs", w |-> "w_done"]
+  11 TLink         lock="none"; tb="Old"; res=[r1 |-> "Old", r2 |-> "None"]; pc=[r1 |-> "r_check", r2 |-> "r_obs", w |-> "w_done"]

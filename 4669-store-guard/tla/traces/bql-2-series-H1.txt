@@ -1,0 +1,8 @@
+== bql-2-series-H1.log: Deadlock reached
+   1 Init  prot=TRUE; lock="none"; pc=[d |-> "d_bql", w |-> "w_test"]; tbA=FALSE; tbB=TRUE; bql="none"
+   2 WTest         pc=[d |-> "d_bql", w |-> "w_lock"]
+   3 WLock         lock="w"; pc=[d |-> "d_bql", w |-> "w_inval"]
+   4 WInval        pc=[d |-> "d_bql", w |-> "w_store_ram"]
+   5 WStoreRam     pc=[d |-> "d_bql", w |-> "w_mmio"]
+   6 DBql          pc=[d |-> "d_write", w |-> "w_mmio"]; bql="d"
+   7 DWrite        pc=[d |-> "d_lock", w |-> "w_mmio"]

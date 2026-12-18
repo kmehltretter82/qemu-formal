@@ -1,0 +1,17 @@
+== cross-2-series-H2.log: Invariant NoStaleTB is violated
+   1 Init  val="None"; prot=[P0 |-> TRUE, P1 |-> TRUE]; lock=[P0 |-> "none", P1 |-> "none"]; tb=[P0 |-> "Old", P1 |-> "Old"]; mem=[P0 |-> "Old", P1 |-> "Old"]; published=FALSE; xiter=0; res="None"; pc=[x |-> "x_lock", w |-> "w_lock0", r0 |-> "r_obs"]; stale=FALSE; iter=0; obs=FALSE
+   2 WLock0        lock=[P0 |-> "w", P1 |-> "none"]; pc=[x |-> "x_lock", w |-> "w_inval0", r0 |-> "r_obs"]
+   3 WInval0       prot=[P0 |-> FALSE, P1 |-> TRUE]; tb=[P0 |-> "None", P1 |-> "Old"]; pc=[x |-> "x_lock", w |-> "w_lock1", r0 |-> "r_obs"]
+   4 RObs          pc=[x |-> "x_lock", w |-> "w_lock1", r0 |-> "r_lookup"]
+   5 RLookup       pc=[x |-> "x_lock", w |-> "w_lock1", r0 |-> "t_lock"]
+   6 XLock         lock=[P0 |-> "w", P1 |-> "x"]; pc=[x |-> "x_unlock", w |-> "w_lock1", r0 |-> "t_lock"]
+   7 WLock1        lock=[P0 |-> "none", P1 |-> "x"]; pc=[x |-> "x_unlock", w |-> "w_relock1", r0 |-> "t_lock"]
+   8 TLock         prot=[P0 |-> TRUE, P1 |-> TRUE]; lock=[P0 |-> "r0", P1 |-> "x"]; pc=[x |-> "x_unlock", w |-> "w_relock1", r0 |-> "t_read"]
+   9 TRead         val="Old"; pc=[x |-> "x_unlock", w |-> "w_relock1", r0 |-> "t_link"]
+  10 TLink         lock=[P0 |-> "none", P1 |-> "x"]; tb=[P0 |-> "Old", P1 |-> "Old"]; res="Old"; pc=[x |-> "x_unlock", w |-> "w_relock1", r0 |-> "r_check"]
+  11 XUnlock       lock=[P0 |-> "none", P1 |-> "none"]; pc=[x |-> "x_lock", w |-> "w_relock1", r0 |-> "r_check"]
+  12 WRelock1      lock=[P0 |-> "none", P1 |-> "w"]; pc=[x |-> "x_lock", w |-> "w_relock0", r0 |-> "r_check"]
+  13 WRelock0      lock=[P0 |-> "w", P1 |-> "w"]; pc=[x |-> "x_lock", w |-> "w_inval1", r0 |-> "r_check"]
+  14 WInval1       prot=[P0 |-> TRUE, P1 |-> FALSE]; tb=[P0 |-> "Old", P1 |-> "None"]; pc=[x |-> "x_lock", w |-> "w_store", r0 |-> "r_check"]
+  15 WStore        lock=[P0 |-> "none", P1 |-> "none"]; mem=[P0 |-> "New", P1 |-> "New"]; pc=[x |-> "x_lock", w |-> "w_publish", r0 |-> "r_check"]
+  16 WPublish      published=TRUE; pc=[x |-> "x_lock", w |-> "w_done", r0 |-> "r_check"]
