@@ -149,12 +149,17 @@ on, against 2.2 s with it off. A page that never had code keeps the fast
 path, so a store that races the first translation of a page is not covered
 (not tested).
 
-x86_64 host (GCP n2-standard-16, about 95 s per run), series against e3,
-partial counts at 2026-12-18 09:51 UTC: series 1 of 117 runs stale, e3 0 of
-160.
+x86_64 host (GCP n2-standard-16, Intel Xeon 2.80GHz, Debian 13, gcc
+14.2.0), the same test binary and pinning, series against e3 in 5
+alternating blocks of 80 runs (`data/x86_64/`): series 2 of 400 runs stale,
+e3 0 of 400 (one-sided Fisher p = 0.25). The stale runs happen on this host
+too, but too rarely to tell the two builds apart here. The series build was
+configured with more targets than `riscv64-softmmu`, with the same options
+otherwise. Run times range from 0.1 s to 401 s (median 3.1 s for the
+series, 2.6 s for e3).
 
-`tools/ab-summary.py data/arm64/*.jsonl` prints the counts from the data,
-one JSON line per run.
+`tools/ab-summary.py data/arm64/*.jsonl` (or `data/x86_64/*.jsonl`) prints
+the counts from the data, one JSON line per run.
 
 ### `tests/riscv64-smc-cross-modify-nofencei.c` (control)
 
@@ -186,7 +191,8 @@ qemu-system-riscv64 -smp 4 -M virt -display none -serial stdio -semihosting \
   `SmcBqlDeadlock`.
 - The guest tests ran on x86_64 and arm64 Linux hosts with gcc-built QEMU.
   H1 was tested on the x86_64 `pc` machine only. The two-writer comparisons
-  ran on one arm64 host type, with partial counts from one x86_64 host.
+  ran on one arm64 host type. On one x86_64 host type, only the series and
+  e3 were compared.
 - The mechanism of the two-writer failures follows from which change removes
   them and from the models. QEMU was not traced at the moment of a stale run.
 
