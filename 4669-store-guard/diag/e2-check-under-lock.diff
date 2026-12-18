@@ -1,0 +1,31 @@
+Diagnostic build e2 for the #4669 STORE_GUARD series review. Not a fix.
+DIRTY_MEMORY_CODE tested under the page lock: always call
+tb_invalidate_phys_range_fast(), which takes the lock that STORE_GUARD holds.
+Applies to the series tip fba0e962f1a1 (v1, 2026-12-17).
+The QEMU_H7_DELAY_US hook adds a g_usleep() when the variable is set. It was
+unset in every run of the two-writer comparisons. Only the delay runs set it.
+
+diff --git a/accel/tcg/cputlb.c b/accel/tcg/cputlb.c
+index 31f6c3c..f039999 100644
+--- a/accel/tcg/cputlb.c
++++ b/accel/tcg/cputlb.c
+@@ -1306,9 +1306,17 @@ static void notdirty_write(CPUState *cpu, vaddr mem_vaddr, unsigned size,
+ 
+     trace_memory_notdirty_write_access(mem_vaddr, ram_addr, size);
+ 
+-    if (!physical_memory_get_dirty_flag(ram_addr, DIRTY_MEMORY_CODE)) {
+-        tb_invalidate_phys_range_fast(cpu, ram_addr, size, retaddr);
++    static int h7_delay_us = -1;
++    if (h7_delay_us < 0) {
++        const char *e = getenv("QEMU_H7_DELAY_US");
++        h7_delay_us = e ? atoi(e) : 0;
+     }
++    if (physical_memory_get_dirty_flag(ram_addr, DIRTY_MEMORY_CODE) &&
++        h7_delay_us) {
++        g_usleep(h7_delay_us);    /* H7 diagnostic: same delay as e1 */
++    }
++    /* H7 candidate fix: lock (and hold within the guard) unconditionally */
++    tb_invalidate_phys_range_fast(cpu, ram_addr, size, retaddr);
+ 
+     /*
+      * Set both VGA and migration bits for simplicity and to remove

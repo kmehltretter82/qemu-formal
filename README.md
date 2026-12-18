@@ -19,6 +19,9 @@ JAR=/path/to/tla2tools.jar 4669-store-guard/tla/run-tlc.sh
 tools/trace-diff.py 4669-store-guard/tla/results/<configuration>.log
 ```
 
+`tools/ab-bin.py` runs one QEMU command line many times, pinned to host CPUs,
+and writes one JSON line per run. `tools/ab-summary.py` counts the runs.
+
 The published results were produced with TLC 2026.12.16.022133 (rev 7c00e6c),
 `tla2tools.jar` SHA-256
 `b6cd3c359d6b9f5ee8af6699fb8e0e87606cbbff644954fbe79fd8f4b68da6f7`,

@@ -101,12 +101,60 @@ one vCPU waiting for the BQL in `do_st_mmio_leN()` while its STORE_GUARD held
 the page lock, and another vCPU holding the BQL in the fw_cfg DMA handler and
 spinning in `page_lock()`. SIGTERM does not end such a QEMU.
 
-### `tests/riscv64-smc-cross-modify-2w.c` (H7, preliminary)
+### `tests/riscv64-smc-cross-modify-2w.c` (H4 and H7)
 
-Two writer harts take turns, so the writer of a round can hold a TLB entry
-with a stale TLB_NOTDIRTY bit. With the series, 3 of 200 runs reported stale
-results when each 4-vCPU guest was pinned to 2 host CPUs (arm64 host). This
-is still under test and not yet reported upstream.
+Two writer harts take turns storing a new instruction, and two reader harts
+call it (see the comment in the file). Built and run as shown below.
+
+Host: arm64 (GCP t2a-standard-16, Neoverse-N1), Debian 13, gcc 14.2.0, QEMU
+configured with `--target-list=riscv64-softmmu --disable-docs
+--disable-werror`. Each 4-vCPU guest was pinned to 2 host CPUs, 8 guests at a
+time (`tools/ab-bin.py LABEL 80 2 -- qemu-system-riscv64 ...`). Builds that
+are compared ran in alternating blocks of 80 runs. A run is stale when any
+call returned an older value than the one published.
+
+The diagnostic builds are in [`diag/`](diag/), against the series tip. They
+are experiments, not fixes.
+
+| QEMU | Runs | Stale runs | Data (`data/arm64/`) |
+|---|---|---|---|
+| series tip fba0e96 | 600 | 8 | `patched-rv-2w-d0`, `cmp-patched` |
+| e2: DIRTY_MEMORY_CODE tested under the page lock | 1200 | 16 | `cmp-h7e2`, `e3cmp-h7e2`, `e3cmp2-h7e2` |
+| e3: e2, and no fast-path stores (RAM TLB entries keep TLB_NOTDIRTY) | 1200 | 0 | `e3cmp-h7e3`, `e3cmp2-h7e3`, `e4cmp-h7e3` |
+| e4: no fast-path stores, test without the lock as in the series | 400 | 179 | `e4cmp-h7e4` |
+| series + Daniil Shushkov's workaround, `skip-unprotect-code=on` | 400 | 0 | `e5cmp-on` |
+| the same binary, `skip-unprotect-code=off` | 400 | 9 | `e5cmp-off` |
+
+Within the same blocks: e3 0 of 800 against e2 11 of 800 (one-sided Fisher
+p = 0.0005), e4 179 of 400 against e3 0 of 400, and the workaround 0 of 400
+against 9 of 400 with the flag off (p = 0.002). With `QEMU_H7_DELAY_US=100`,
+e1 had 73 of 80 runs stale and e2 none of 80 (`delay100-*`).
+
+Reading: a store checks the code protection without the page lock and lands
+after a reader has protected the page (patch 6) and read the old
+instruction. There are two ways to get there. One is the TLB fast path (H4,
+`single-4`). The other is the DIRTY_MEMORY_CODE test in `notdirty_write()`,
+which runs without the lock in master and in the series (H7, `single-5`). With the series as
+posted, the stale runs need the fast path: e2 still has them, e3 has none.
+Once every store goes through `notdirty_write()`, the unlocked test fails
+in almost half of the runs (e4). The same code is in master. The two-writer
+test was not run on master.
+
+The workaround is [Daniil Shushkov's patch in #4669](https://gitlab.com/qemu-project/qemu/-/issues/4669#note_4031078029),
+applied unchanged, with `-cpu rv64,skip-unprotect-code=on` or `=off`. A page
+that once had code then stays protected, so stores to it never take the fast
+path and always invalidate under the lock. This test writes its code page all
+the time, the worst case for that: the median run took 4.1 s with the flag
+on, against 2.2 s with it off. A page that never had code keeps the fast
+path, so a store that races the first translation of a page is not covered
+(not tested).
+
+x86_64 host (GCP n2-standard-16, about 95 s per run), series against e3,
+partial counts at 2026-12-18 09:51 UTC: series 1 of 117 runs stale, e3 0 of
+160.
+
+`tools/ab-summary.py data/arm64/*.jsonl` prints the counts from the data,
+one JSON line per run.
 
 ### `tests/riscv64-smc-cross-modify-nofencei.c` (control)
 
@@ -137,7 +185,10 @@ qemu-system-riscv64 -smp 4 -M virt -display none -serial stdio -semihosting \
   RCU, the TB hash table and TB chaining. The BQL appears only in
   `SmcBqlDeadlock`.
 - The guest tests ran on x86_64 and arm64 Linux hosts with gcc-built QEMU.
-  H1 was tested on the x86_64 `pc` machine only.
+  H1 was tested on the x86_64 `pc` machine only. The two-writer comparisons
+  ran on one arm64 host type, with partial counts from one x86_64 host.
+- The mechanism of the two-writer failures follows from which change removes
+  them and from the models. QEMU was not traced at the moment of a stale run.
 
 ## Provenance
 

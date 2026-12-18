@@ -1,23 +1,22 @@
 /*
  * Cross-modifying code with two writers (review variant of the #4669 test).
  *
- * Harts 0 and 1 take turns: the writer of round n waits until round n-1
- * is published, stores the new instruction, executes FENCE.I and
- * publishes n.  After hart 0's store has invalidated the page's TBs, the
- * page is no longer write-protected for code, but hart 1's TLB entry can
- * still carry TLB_NOTDIRTY from the readers' last translation.  Hart 1's
- * store then goes through notdirty_write(), sees DIRTY_MEMORY_CODE dirty
- * and skips the invalidation; a reader that protects the page and reads
- * the old instruction before that store lands keeps a stale TB (H7).
+ * Harts 0 and 1 take turns as the writer. The writer of round n waits
+ * until round n-1 is published, stores "lui a0, n" into the code page,
+ * executes FENCE.I and publishes n with a store-release. Harts
+ * 2..NCPUS-1 are readers, as in the original test: they load-acquire the
+ * published value v, execute FENCE.I and call the page. Once v has been
+ * observed the modification has completed, so the call must return at
+ * least v. A smaller value means a stale translation of the old
+ * instruction ran.
  *
- * Harts 2..NCPUS-1 are readers, as in the original test.
- *
- * Hart 0 owns a page of code holding "lui a0, n; ret". For each round
- * it stores a new n, executes FENCE.I and publishes n with a
- * store-release. The other harts load-acquire the published value v,
- * execute FENCE.I and call the page. Once v has been observed the
- * modification has completed, so the call must return at least v; a
- * smaller value means a stale translation of the old instruction ran.
+ * With two writers, stores to the code page come from two vCPUs whose TLB
+ * entries for it can differ. With the STORE_GUARD series, the stale
+ * results seen with this test come from a store that checked the code
+ * protection without the page lock (the TLB fast path, or the
+ * DIRTY_MEMORY_CODE test in notdirty_write()) and landed after a reader
+ * had protected the page and read the old instruction. See the README
+ * of 4669-store-guard in https://github.com/kmehltretter82/qemu-formal.
  *
  * Loaded with -bios, so every hart starts at _start in M-mode with
  * translation off. Expects -smp NCPUS.
